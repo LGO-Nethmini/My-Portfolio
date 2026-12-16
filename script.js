@@ -46,67 +46,6 @@ if (prefersReduced) {
 }
 
 /* =========================
-   SKILLS - ANIMATE PROGRESS & CHIP INTERACTIONS
-========================= */
-(function(){
-    const skillsSection = document.getElementById('skills');
-
-    if (!skillsSection) return;
-
-    let progressed = false;
-
-    // animate progress bars once when section appears
-    const skillsObserver = new IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting && !progressed) {
-                progressed = true;
-                const fills = skillsSection.querySelectorAll('.progress-fill');
-                fills.forEach(fill => {
-                    const percent = Number(fill.parentElement.getAttribute('data-percent') || 0);
-                    // small timeout to allow CSS stagger to set in
-                    setTimeout(() => {
-                        fill.style.width = percent + '%';
-                        fill.parentElement.setAttribute('aria-valuenow', String(percent));
-                    }, 150);
-                });
-                obs.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
-
-    skillsObserver.observe(skillsSection);
-
-    // chip click / keyboard support
-    skillsSection.addEventListener('click', (e) => {
-        const chip = e.target.closest('.skill-card');
-        if (!chip) return;
-        const cluster = chip.closest('.skill-cluster');
-        const detail = cluster && cluster.querySelector('.skill-detail');
-        if (!detail) return;
-
-        const name = chip.getAttribute('data-name') || chip.textContent.trim();
-        const desc = chip.getAttribute('data-desc') || '';
-        // toggle selection
-        const wasActive = chip.classList.toggle('skill-card--active');
-        // remove active from siblings
-        cluster.querySelectorAll('.skill-card').forEach(c => { if (c !== chip) c.classList.remove('skill-card--active'); });
-
-        detail.textContent = wasActive ? desc : '';
-    });
-
-    // keyboard activation (Enter / Space)
-    skillsSection.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            const chip = e.target.closest('.skill-card');
-            if (chip) {
-                e.preventDefault();
-                chip.click();
-            }
-        }
-    });
-})();
-
-/* =========================
    NAVBAR ACTIVE LINK
 ========================= */
 const sections = document.querySelectorAll("section");
